@@ -10,13 +10,25 @@ first thing to get straight:
 
 ## It is a wrapper, not an implementation
 
-The root drives the Shimmer wire format through Java, not through MATLAB code:
-`ShimmerBiophysicalProcessingLibrary_Rev_0_10.jar` is **closed source** and ships prebuilt. It
-provides `PPGtoHRAlgorithm`, `ECGtoHRAdaptive`, and the deprecated `ECGtoHRAlgorithm` — prefer
-`ECGtoHRAdaptive`, which is both more accurate and more efficient.
+The root drives the Shimmer wire format through Java, not through MATLAB code.
+`ShimmerDeviceHandler.m` puts two prebuilt jars on the Java class path:
 
-A parsing, protocol or calibration fix belongs in the Java API upstream; it reaches here for free.
-Do not reimplement wire-format logic in MATLAB.
+- **`libs/ShimmerJavaClass.jar`** is a build of the Shimmer Java API
+  (`com.shimmerresearch.tools.matlab.ShimmerJavaClass`, from `Shimmer-Java-Android-API`). It does
+  the connecting, parsing and calibration.
+- **`ShimmerBiophysicalProcessingLibrary_Rev_0_10.jar`** is **closed source**. It provides
+  `PPGtoHRAlgorithm`, `ECGtoHRAdaptive`, and the deprecated `ECGtoHRAlgorithm`. Prefer
+  `ECGtoHRAdaptive`, which is both more accurate and more efficient.
+
+A parsing, protocol or calibration fix belongs in the Java API upstream. Do not reimplement
+wire-format logic in MATLAB. The fix reaches here only when the jar is updated:
+
+- The Java API's release workflow opens an `Update ShimmerJavaClass.jar to Shimmer Java API
+  <version>` pull request here.
+- Merging it publishes a release of the MATLAB API: `.github/workflows/release.yml` tags the next
+  patch after the latest `vX.Y.Z`, and names the Java API version in the title.
+
+Don't hand-edit or hand-replace `libs/ShimmerJavaClass.jar` outside that flow.
 
 ## `VerisenseTools/FileParser` is a vendored build, and it has drifted
 
@@ -38,7 +50,8 @@ so a `javaclasspath.txt` in the script's directory must point at the bundled jar
 has the detail. A failure here looks like a maths or algorithm bug rather than a class path problem,
 which is what makes it worth knowing.
 
-## Note
+## Testing
 
-No MATLAB is installed on the machine this was last worked from, so the code here is a read-only
-reference in that context — changes cannot be run or tested locally.
+There is no automated test and no CI build: the only workflow is `release.yml`. Running an example
+needs MATLAB and a Shimmer or Verisense device. Say in the pull request what you ran it on, or that
+you couldn't.
