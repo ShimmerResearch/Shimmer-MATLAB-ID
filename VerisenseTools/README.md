@@ -26,6 +26,8 @@ The console app is used to communicate with the Verisense device. It can be used
 ## FileParser
 The file parser is used to parsed the binary files generated after data sync. For more details regarding the file parser and parsed file, can refer to [file parser](https://github.com/ShimmerEngineering/Shimmer-C-API/blob/master/ShimmerBLE/FileParser/README.md)
 
+The file parser needs Java 11 or later. A Java 11 runtime is bundled in `FileParser/jre-11.0.25`, and `syncandparseexample` runs the parser on it. To run the parser yourself, use `FileParser\jre-11.0.25\bin\java -jar FileParser\VerisenseFileParserPC.jar <path>`. [FileParser/CHANGELOG.md](FileParser/CHANGELOG.md) lists the parser's changes.
+
 ## syncandparseexample
 This example is used to synchronize and parse the data of a Verisense device via Bluetooth
 
