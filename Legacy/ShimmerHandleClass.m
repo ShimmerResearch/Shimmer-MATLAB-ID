@@ -10145,7 +10145,7 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
             
             alignmentMatrix=(calculatetwoscomplement(thisShimmer,double(reshape(serialData(13:end),3,3)),8)./100)';
             
-            if (~any(serialData(1:21)))                                     % all zero block: no calibration stored (Shimmer3R)
+            if (thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3R && ~any(serialData(1:21)))   % all zero block: no calibration stored (Shimmer3R only)
                 sensitivityMatrix(1,1) = -1;                                % flag as not found, as for an erased (0xFF) block
             end
         end % function retrievekinematicparameters
@@ -12019,6 +12019,8 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
             % response 0xA6 | length | sensor id | coefficients). Sensor id 2 = BMP390 (21 coefficient bytes),
             % 3 = BMP581 (no coefficients).
             isRead = false;
+            thisShimmer.Pressure3RCoefficients = [];                                % drop any values from a previous unit so a failed read cannot reuse them
+            thisShimmer.Pressure3RSensorId = 'Nan';
             clearreaddatabuffer(thisShimmer);
             writetocomport(thisShimmer, char(hex2dec('A7')));
             if ~waitforack(thisShimmer, thisShimmer.DEFAULT_TIMEOUT)
