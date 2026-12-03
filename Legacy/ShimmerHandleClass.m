@@ -10145,7 +10145,7 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
             
             alignmentMatrix=(calculatetwoscomplement(thisShimmer,double(reshape(serialData(13:end),3,3)),8)./100)';
             
-            if (thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3R && ~any(serialData(1:21)))   % all zero block: no calibration stored (Shimmer3R only)
+            if (~any(serialData(1:21)))                                     % all zero block: no calibration stored (Shimmer3 and Shimmer3R)
                 sensitivityMatrix(1,1) = -1;                                % flag as not found, as for an erased (0xFF) block
             end
         end % function retrievekinematicparameters
