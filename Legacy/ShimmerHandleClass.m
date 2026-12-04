@@ -10166,8 +10166,9 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
             % 'Accelerometer X' as a signal name. For Shimmer3 the
             % the signal 'Accelerometer X' is decided based on the selected accel range of
             % the wide range accelerometer. 
+            useWideRange = false;                                          % Shimmer3R: which accelerometer the generic signal maps to (DEV-1672)
             if (strcmp(thisShimmer.State,'Streaming'))                     % Shimmer must be in a Streaming state
-                if (thisShimmer.ShimmerVersion ~= thisShimmer.SHIMMER_3)
+                if (thisShimmer.ShimmerVersion < thisShimmer.SHIMMER_3)
                     iAccelXShimmer = thisShimmer.getsignalindex('Accelerometer X');            % Determine the column index of the Accelerometer X-axis signal
                     iAccelYShimmer = thisShimmer.getsignalindex('Accelerometer Y');            % Determine the column index of the Accelerometer Y-axis signal
                     iAccelZShimmer = thisShimmer.getsignalindex('Accelerometer Z');            % Determine the column index of the Accelerometer Z-axis signal
@@ -10177,6 +10178,7 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
                         iAccelYShimmer = thisShimmer.getsignalindex('Low Noise Accelerometer Y');            % Determine the column index of the Accelerometer Y-axis signal
                         iAccelZShimmer = thisShimmer.getsignalindex('Low Noise Accelerometer Z');            % Determine the column index of the Accelerometer Z-axis signal
                     elseif (bitand(thisShimmer.EnabledSensors, hex2dec('1000'))>0)
+                        useWideRange = true;
                         iAccelXShimmer = thisShimmer.getsignalindex('Wide Range Accelerometer X');            % Determine the column index of the Accelerometer X-axis signal
                         iAccelYShimmer = thisShimmer.getsignalindex('Wide Range Accelerometer Y');            % Determine the column index of the Accelerometer Y-axis signal
                         iAccelZShimmer = thisShimmer.getsignalindex('Wide Range Accelerometer Z');            % Determine the column index of the Accelerometer Z-axis signal
@@ -10188,7 +10190,7 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
                 end
                 if strcmp(dataMode,'a')
                     accelUncalibratedData=double(parsedData(:,[iAccelXShimmer iAccelYShimmer iAccelZShimmer]));
-                    if ((thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3 && thisShimmer.getaccelrange ==0 && bitand(thisShimmer.EnabledSensors, hex2dec('80'))>0) || thisShimmer.ShimmerVersion ~= thisShimmer.SHIMMER_3)
+                    if ((thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3R && ~useWideRange) || (thisShimmer.ShimmerVersion ~= thisShimmer.SHIMMER_3R && ((thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3 && thisShimmer.getaccelrange ==0 && bitand(thisShimmer.EnabledSensors, hex2dec('80'))>0) || thisShimmer.ShimmerVersion ~= thisShimmer.SHIMMER_3)))
                         accelCalibratedData = thisShimmer.calibrateinertialsensordata(accelUncalibratedData,thisShimmer.AccelCalParametersAM,thisShimmer.AccelCalParametersSM,thisShimmer.AccelCalParametersOV);
                     elseif (bitand(thisShimmer.EnabledSensors, hex2dec('1000'))>0)
                         accelCalibratedData = thisShimmer.calibrateinertialsensordata(accelUncalibratedData,thisShimmer.DAccelCalParametersAM,thisShimmer.DAccelCalParametersSM,thisShimmer.DAccelCalParametersOV);
@@ -10242,9 +10244,9 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
                     
                 elseif strcmp(dataMode,'c')
                     accelUncalibratedData=double(parsedData(:,[iAccelXShimmer iAccelYShimmer iAccelZShimmer]));
-                    if ((thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3 && thisShimmer.getaccelrange ==0) || thisShimmer.ShimmerVersion ~= thisShimmer.SHIMMER_3)
+                    if ((thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3R && ~useWideRange) || (thisShimmer.ShimmerVersion ~= thisShimmer.SHIMMER_3R && ((thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3 && thisShimmer.getaccelrange ==0) || thisShimmer.ShimmerVersion ~= thisShimmer.SHIMMER_3)))
                         accelCalibratedData = thisShimmer.calibrateinertialsensordata(accelUncalibratedData,thisShimmer.AccelCalParametersAM,thisShimmer.AccelCalParametersSM,thisShimmer.AccelCalParametersOV);
-                    elseif (thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3 && thisShimmer.getaccelrange ~=0)
+                    elseif ((thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3R && useWideRange) || (thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3 && thisShimmer.getaccelrange ~=0))
                         accelCalibratedData = thisShimmer.calibrateinertialsensordata(accelUncalibratedData,thisShimmer.DAccelCalParametersAM,thisShimmer.DAccelCalParametersSM,thisShimmer.DAccelCalParametersOV);
                     end
                     accelData=accelCalibratedData;
