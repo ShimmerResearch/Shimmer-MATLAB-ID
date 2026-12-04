@@ -202,6 +202,24 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
         MagneCalParametersSM49_2gaussShimmer3=[667 0 0;0 667 0;0 0 667];   % Default Calibration Parameters for Magnetometer (Sensitivity Matrix) - LSM303DLHC
 
         MagneCalParametersAMShimmer3=[-1 0 0; 0 1 0; 0 0 -1];              % Default Calibration Parameters for Magnetometer (Alignment Matrix)   - LSM303DLHC
+        % Shimmer3R default calibration parameters (DEV-1672). Values are those of the Shimmer Java API:
+        % SensorLSM6DSV (low noise accel + gyro), SensorLIS2DW12 (wide range accel), SensorLIS2MDL (mag).
+        % Sensitivities are LSB per unit (m/s^2, deg/s, gauss), one entry per range setting.
+        LNAccelRange = 0;                                                  % Shimmer3R LSM6DSV low noise accel range (0=2g,1=4g,2=8g,3=16g)
+        AccelLowNoiseCalSensitivityShimmer3R = [1672 836 418 209];         % LSM6DSV
+        AccelLowNoiseCalParametersAMShimmer3R = [-1 0 0; 0 1 0; 0 0 -1];   % LSM6DSV
+        AccelLowNoiseCalParametersOVShimmer3R = [0;0;0];                   % LSM6DSV
+        AccelWideRangeCalSensitivityShimmer3R = [1671 836 418 209];        % LIS2DW12
+        AccelWideRangeCalParametersAMShimmer3R = [0 -1 0; -1 0 0; 0 0 -1]; % LIS2DW12
+        AccelWideRangeCalParametersOVShimmer3R = [0;0;0];                  % LIS2DW12
+        GyroCalSensitivityShimmer3R = [229 114 57 29 14 7];                % LSM6DSV, range 0..5 = 125/250/500/1000/2000/4000 dps
+        GyroCalParametersAMShimmer3R = [-1 0 0; 0 1 0; 0 0 -1];            % LSM6DSV
+        GyroCalParametersOVShimmer3R = [0;0;0];                            % LSM6DSV
+        MagneCalParametersSMShimmer3R = [667 0 0; 0 667 0; 0 0 667];       % LIS2MDL, fixed range 49.152 gauss
+        MagneCalParametersAMShimmer3R = [-1 0 0; 0 -1 0; 0 0 -1];          % LIS2MDL
+        MagneCalParametersOVShimmer3R = [0;0;0];                           % LIS2MDL
+        Pressure3RSensorId = 'Nan';                                        % Shimmer3R pressure sensor: 2 = BMP390, 3 = BMP581 (as reported by the Shimmer)
+        Pressure3RCoefficients = [];                                       % Shimmer3R BMP390 calibration coefficients (struct)
         MagneCalParametersAMShimmer3_2=[0 -1 0; 1 0 0; 0 0 -1];            % Default Calibration Parameters for Magnetometer (Alignment Matrix)   - LSM303AHTR
         
         DefaultECGCalibrationParameters=true;
@@ -3546,7 +3564,9 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
                                 str = sprintf('Warning: getcalibrationparameters - Calibration parameters for accelerometer not found for Shimmer on Com Port %s, default values will be used', thisShimmer.ComPort);
                                 thisShimmer.DefaultAccelCalibrationParameters=true;
                                 disp(str);
-                                if (thisShimmer.ShimmerVersion ~= thisShimmer.SHIMMER_3)
+                                if (thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3R)
+                                    setdefaultcalibrationparameters3r(thisShimmer,'Accelerometer');
+                                elseif (thisShimmer.ShimmerVersion ~= thisShimmer.SHIMMER_3)
                                     thisShimmer.AccelCalParametersOV = thisShimmer.AccelCalParametersOVShimmer2;
                                     thisShimmer.AccelCalParametersAM = thisShimmer.AccelCalParametersAMShimmer2;
                                     %   check accel range, valid range setting values for the Shimmer
@@ -3600,7 +3620,9 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
                                 str = sprintf('Warning: getcalibrationparameters - Calibration parameters for gyroscope not found for Shimmer on Com Port %s, default values will be used', thisShimmer.ComPort);
                                 disp(str);
                                 thisShimmer.DefaultGyroCalibrationParameters=true;
-                                if (thisShimmer.ShimmerVersion ~= thisShimmer.SHIMMER_3)
+                                if (thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3R)
+                                    setdefaultcalibrationparameters3r(thisShimmer,'Gyroscope');
+                                elseif (thisShimmer.ShimmerVersion ~= thisShimmer.SHIMMER_3)
                                     thisShimmer.GyroCalParametersOV=thisShimmer.GyroCalParametersOVShimmer2;
                                     thisShimmer.GyroCalParametersSM=thisShimmer.GyroCalParametersSMShimmer2;
                                     thisShimmer.GyroCalParametersAM=thisShimmer.GyroCalParametersAMShimmer2;
@@ -3640,7 +3662,9 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
                                 str = sprintf('Warning: getcalibrationparameters - Calibration parameters for magnetometer not found for Shimmer on Com Port %s, default values will be used', thisShimmer.ComPort);
                                 disp(str);
                                 thisShimmer.DefaultMagneCalibrationParameters=true;
-                                if (thisShimmer.ShimmerVersion ~= thisShimmer.SHIMMER_3)
+                                if (thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3R)
+                                    setdefaultcalibrationparameters3r(thisShimmer,'Magnetometer');
+                                elseif (thisShimmer.ShimmerVersion ~= thisShimmer.SHIMMER_3)
                                     thisShimmer.MagneCalParametersOV=thisShimmer.MagneCalParametersOVShimmer2;
                                     thisShimmer.MagneCalParametersSM=thisShimmer.MagneCalParametersSMShimmer2;
                                     thisShimmer.MagneCalParametersAM=thisShimmer.MagneCalParametersAMShimmer2;
@@ -3680,7 +3704,7 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
                         %read the second set of calibration parameters if
                         %this is a Shimmer3
                         
-                        if (strcmp('All',sensorName)&& thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3)
+                        if (strcmp('All',sensorName)&& (thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3 || thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3R))
                             nIterations = 0;
                             while(length(serialData) < 22 && nIterations < 4)
                                 [tempSerialData, isFileOpen] = readdatabuffer(thisShimmer, inf);  % Read all available serial data from the com port
@@ -3695,7 +3719,9 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
                                 str = sprintf('Warning: getcalibrationparameters - Calibration parameters for (wide range) accelerometer not found for Shimmer on Com Port %s, default values will be used', thisShimmer.ComPort);
                                 thisShimmer.DefaultDAccelCalibrationParameters = true;
                                 disp(str);
-                                if thisShimmer.HardwareCompatibilityCode < 2
+                                if thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3R
+                                    setdefaultcalibrationparameters3r(thisShimmer,'WideRangeAccelerometer');
+                                elseif thisShimmer.HardwareCompatibilityCode < 2
                                     thisShimmer.DAccelCalParametersAM = thisShimmer.AccelWideRangeCalParametersAMShimmer3;
                                     thisShimmer.DAccelCalParametersOV = thisShimmer.AccelWideRangeCalParametersOVShimmer3;
                                     if thisShimmer.getaccelrange==0
@@ -3736,7 +3762,7 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
                             end
                         end
                         
-                        if (thisShimmer.ShimmerVersion ~= thisShimmer.SHIMMER_3)
+                        if (thisShimmer.ShimmerVersion < thisShimmer.SHIMMER_3)
                             if (strcmp('EMG',sensorName)||strcmp('All',sensorName))
                                 nIterations = 0;
                                 while(length(serialData) < 5 && nIterations < 4)
@@ -6611,7 +6637,7 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
                         end
                         
                     case('LowNoiseAccel')
-                        if (thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3)
+                        if (thisShimmer.ShimmerVersion >= thisShimmer.SHIMMER_3)
                            enabledSensors = bitset(uint32(enabledSensors), thisShimmer.SENSOR_A_ACCEL, enableBit);        % set the accel enabled setting to the value in enable bit
                         else
                             if(enableBit)
@@ -6620,7 +6646,7 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
                         end
                         
                     case('WideRangeAccel')
-                        if (thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3)
+                        if (thisShimmer.ShimmerVersion >= thisShimmer.SHIMMER_3)
                             enabledSensors = bitset(uint32(enabledSensors), thisShimmer.SENSOR_WR_ACCEL, enableBit);       % set the accel enabled setting to the value in enable bit
                         else
                             if(enableBit)
@@ -6629,7 +6655,7 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
                         end
                         
                     case('AlternativeAccel')
-                        if (thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3)
+                        if (thisShimmer.ShimmerVersion >= thisShimmer.SHIMMER_3)
                              enabledSensors = bitset(uint32(enabledSensors), thisShimmer.SENSOR_MPU9150_ACCEL, enableBit);       % set the accel enabled setting to the value in enable bit
                              if(enableBit)
                                  disp('Warning: determineenabledsensorsbytes - Note that calibration of the Alternative Accelerometer is not supported for the moment, please use wide range accel or low noise accel.');
@@ -6649,7 +6675,7 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
                                 enabledSensors = bitset(uint32(enabledSensors), thisShimmer.SENSOR_GSR, 0);             % disable the GSR
                                 enabledSensors = bitset(uint32(enabledSensors), thisShimmer.SENSOR_STRAIN, 0);          % disable the Strain Gauge
                             end
-                        elseif( thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3 )
+                        elseif( thisShimmer.ShimmerVersion >= thisShimmer.SHIMMER_3 )
                             enabledSensors = bitset(uint32(enabledSensors), thisShimmer.SENSOR_GYRO, enableBit);        % set the Gyro enabled setting to the value in enable bit
                         else
                             if(enableBit)
@@ -6666,7 +6692,7 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
                                 enabledSensors = bitset(uint32(enabledSensors), thisShimmer.SENSOR_GSR, 0);             % disable the GSR
                                 enabledSensors = bitset(uint32(enabledSensors), thisShimmer.SENSOR_STRAIN, 0);          % disable the Strain Gauge
                             end
-                        elseif( thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3 )
+                        elseif( thisShimmer.ShimmerVersion >= thisShimmer.SHIMMER_3 )
                             enabledSensors = bitset(uint32(enabledSensors), thisShimmer.SENSOR_MAG, enableBit);         % set the Gyro enabled setting to the value in enable bit
                         else
                             if(enableBit)
@@ -7044,7 +7070,7 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
                         end
                         
                     case('BattVolt')
-                        if (thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3)
+                        if (thisShimmer.ShimmerVersion >= thisShimmer.SHIMMER_3)
                             enabledSensors = bitset(uint32(enabledSensors), thisShimmer.SENSOR_VBATT, enableBit);      % set the BattVolt enabled setting to the value in enable bit
                         else
                             if(~strcmp(thisShimmer.ExternalBoard,'ExpBoard'))
@@ -7073,7 +7099,7 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
                         end
                         
                     case('INT A1')
-                        if (thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3 && ~strcmp(thisShimmer.InternalBoard,'EXG')...
+                        if (thisShimmer.ShimmerVersion >= thisShimmer.SHIMMER_3 && ~strcmp(thisShimmer.InternalBoard,'EXG')...
                                 && ~strcmp(thisShimmer.InternalBoard,'ECG') && ~strcmp(thisShimmer.InternalBoard,'EMG')...
                                 && ~strcmp(thisShimmer.InternalBoard,'GSR'))
                             enabledSensors = bitset(uint32(enabledSensors), thisShimmer.SENSOR_INT_A1, enableBit);              % enable internal ADC A1, only if SENSOR_GSR and ExG sensors are disabled
@@ -7085,7 +7111,7 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
                         end
                         
                     case('INT A12')
-                        if (thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3 && ~strcmp(thisShimmer.InternalBoard,'EXG')...
+                        if (thisShimmer.ShimmerVersion >= thisShimmer.SHIMMER_3 && ~strcmp(thisShimmer.InternalBoard,'EXG')...
                                 && ~strcmp(thisShimmer.InternalBoard,'ECG') && ~strcmp(thisShimmer.InternalBoard,'EMG')...
                                 && ~strcmp(thisShimmer.InternalBoard,'Bridge Amplifier'))
                             enabledSensors = bitset(uint32(enabledSensors), thisShimmer.SENSOR_INT_A12, enableBit);              % enable internal ADC A12, only if SENSOR_BRIDGE_AMP and ExG sensors are disabled
@@ -7097,7 +7123,7 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
                         end
                         
                     case('INT A13')
-                        if (thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3 && ~strcmp(thisShimmer.InternalBoard,'EXG')...
+                        if (thisShimmer.ShimmerVersion >= thisShimmer.SHIMMER_3 && ~strcmp(thisShimmer.InternalBoard,'EXG')...
                                 && ~strcmp(thisShimmer.InternalBoard,'ECG') && ~strcmp(thisShimmer.InternalBoard,'EMG')...
                                 && ~strcmp(thisShimmer.InternalBoard,'Bridge Amplifier'))
                             enabledSensors = bitset(uint32(enabledSensors), thisShimmer.SENSOR_INT_A13, enableBit);              % enable internal ADC A13, only if SENSOR_BRIDGE_AMP and ExG sensors are disabled
@@ -7109,7 +7135,7 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
                         end
                         
                     case('INT A14')
-                        if (thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3 && ~strcmp(thisShimmer.InternalBoard,'EXG')...
+                        if (thisShimmer.ShimmerVersion >= thisShimmer.SHIMMER_3 && ~strcmp(thisShimmer.InternalBoard,'EXG')...
                                 && ~strcmp(thisShimmer.InternalBoard,'ECG') && ~strcmp(thisShimmer.InternalBoard,'EMG')...
                                 && ~strcmp(thisShimmer.InternalBoard,'Bridge Amplifier') && ~strcmp(thisShimmer.InternalBoard,'GSR'))
                             enabledSensors = bitset(uint32(enabledSensors), thisShimmer.SENSOR_INT_A14, enableBit);              % enable internal ADC A14, only if SENSOR_BRIDGE_AMP, SENSOR_GSR and ExG sensors are disabled
@@ -7121,9 +7147,9 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
                         end
                         
                     case('Pressure')
-                        if (thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3 && thisShimmer.FirmwareCompatibilityCode < 2)
+                        if (thisShimmer.ShimmerVersion >= thisShimmer.SHIMMER_3 && thisShimmer.FirmwareCompatibilityCode < 2)
                             fprintf('Warning: determineenabledsensorsbytes - Pressure option is not supported for this firmware version.\n');
-                        elseif (thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3)
+                        elseif (thisShimmer.ShimmerVersion >= thisShimmer.SHIMMER_3)
                             enabledSensors = bitset(uint32(enabledSensors), thisShimmer.SENSOR_BMP180_PRESSURE, enableBit);
                         else
                             if(enableBit)
@@ -8054,6 +8080,8 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
                             isRead = false;
                         end
                     end
+                elseif (thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3R)
+                    isRead = readpressurecoefficients3r(thisShimmer);
                 else
                     disp('Warning: readpressuresensorcalibrationcoefficients - Pressure sensor only supported on Shimmer3');
                     isRead = false;
@@ -9376,8 +9404,8 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
                 %===========================
                 %   SAMPLING RATE
                 %===========================
-                adcLSB = uint16(inquiryResponse(3));
-                adcMSB = uint16(inquiryResponse(4));
+                adcLSB = uint16(inquiryResponse(2));                                     % sampling rate divisor, little endian, directly after the response id (DEV-1672)
+                adcMSB = uint16(inquiryResponse(3));
                 ADCRawSamplingRateValue = bitor(adcLSB, bitshift(adcMSB, 8));
                 thisShimmer.SamplingRate = 32768.0 / double(ADCRawSamplingRateValue);
             
@@ -9425,8 +9453,8 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
                 MSB_LP_MODE                          = bitand(bitshift(configBytes,-33), 1);
                 thisShimmer.AccelWideRangeLPMode     = thisShimmer.AccelWideRangeLPMode + bitshift(MSB_LP_MODE, 1);
             
-                % LN Accel Range
-                %thisShimmer.LNAccelRange             = bitand(bitshift(configBytes,-30), 3);
+                % LN Accel Range (LSM6DSV, ConfigSetupByte3 bits 6-7)
+                thisShimmer.LNAccelRange             = double(bitand(bitshift(configBytes,-30), 3));
             
                 % Alt sampling rates  
                 %thisShimmer.AltAccelSamplingRate     = bitand(bitshift(configBytes,-38), 3);
@@ -9840,37 +9868,37 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
                             enabledSensors = bitor(enabledSensors,hex2dec('40'));
                         case ('D')
                             signalNameArray(i+1) = cellstr('External ADC A7');
-                            signalDataTypeArray(i+1) = cellstr('u12');
+                            signalDataTypeArray(i+1) = cellstr('u14');
                             nBytesDataPacket=nBytesDataPacket+2;
                             enabledSensors = bitor(enabledSensors,hex2dec('2'));
                         case ('E')
                             signalNameArray(i+1) = cellstr('External ADC A6');
-                            signalDataTypeArray(i+1) = cellstr('u12');
+                            signalDataTypeArray(i+1) = cellstr('u14');
                             nBytesDataPacket=nBytesDataPacket+2;
                             enabledSensors = bitor(enabledSensors,hex2dec('1'));
                         case ('F')
                             signalNameArray(i+1) = cellstr('External ADC A15');
-                            signalDataTypeArray(i+1) = cellstr('u12');
+                            signalDataTypeArray(i+1) = cellstr('u14');
                             nBytesDataPacket=nBytesDataPacket+2;
                             enabledSensors = bitor(enabledSensors,hex2dec('800'));
                         case ('10')
                             signalNameArray(i+1) = cellstr('Internal ADC A1');
-                            signalDataTypeArray(i+1) = cellstr('u12');
+                            signalDataTypeArray(i+1) = cellstr('u14');
                             nBytesDataPacket=nBytesDataPacket+2;
                             enabledSensors = bitor(enabledSensors,hex2dec('400'));
                         case ('11')
                             signalNameArray(i+1) = cellstr('Internal ADC A12');
-                            signalDataTypeArray(i+1) = cellstr('u12');
+                            signalDataTypeArray(i+1) = cellstr('u14');
                             nBytesDataPacket=nBytesDataPacket+2;
                             enabledSensors = bitor(enabledSensors,hex2dec('200'));
                         case ('12')
                             signalNameArray(i+1) = cellstr('Internal ADC A13');
-                            signalDataTypeArray(i+1) = cellstr('u12');
+                            signalDataTypeArray(i+1) = cellstr('u14');
                             nBytesDataPacket=nBytesDataPacket+2;
                             enabledSensors = bitor(enabledSensors,hex2dec('100'));
                         case ('13')
                             signalNameArray(i+1) = cellstr('Internal ADC A14');
-                            signalDataTypeArray(i+1) = cellstr('u12');
+                            signalDataTypeArray(i+1) = cellstr('u14');
                             nBytesDataPacket=nBytesDataPacket+2;
                             enabledSensors = bitor(enabledSensors,hex2dec('800000'));
                         case ('14')
@@ -9905,12 +9933,12 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
                             enabledSensors = bitor(enabledSensors,hex2dec('200000'));
                         case ('1A')
                             signalNameArray(i+1) = cellstr('Temperature');
-                            signalDataTypeArray(i+1) = cellstr('u16*');
-                            nBytesDataPacket=nBytesDataPacket+2;
+                            signalDataTypeArray(i+1) = cellstr('u24');                      % Shimmer3R BMP390/BMP581: 3 bytes, little endian
+                            nBytesDataPacket=nBytesDataPacket+3;
                             enabledSensors = bitor(enabledSensors,hex2dec('40000'));
                         case ('1B')
                             signalNameArray(i+1) = cellstr('Pressure');
-                            signalDataTypeArray(i+1) = cellstr('u24*');
+                            signalDataTypeArray(i+1) = cellstr('u24');                      % Shimmer3R BMP390/BMP581: little endian
                             nBytesDataPacket=nBytesDataPacket+3;
                             enabledSensors = bitor(enabledSensors,hex2dec('40000'));
                         case ('1C')
@@ -10117,6 +10145,9 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
             
             alignmentMatrix=(calculatetwoscomplement(thisShimmer,double(reshape(serialData(13:end),3,3)),8)./100)';
             
+            if (~any(serialData(1:21)))                                     % all zero block: no calibration stored (all versions, as in the Java API and web SDK)
+                sensitivityMatrix(1,1) = -1;                                % flag as not found, as for an erased (0xFF) block
+            end
         end % function retrievekinematicparameters
         
     end %methods (Access = 'private')
@@ -10135,8 +10166,9 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
             % 'Accelerometer X' as a signal name. For Shimmer3 the
             % the signal 'Accelerometer X' is decided based on the selected accel range of
             % the wide range accelerometer. 
+            useWideRange = false;                                          % Shimmer3R: which accelerometer the generic signal maps to (DEV-1672)
             if (strcmp(thisShimmer.State,'Streaming'))                     % Shimmer must be in a Streaming state
-                if (thisShimmer.ShimmerVersion ~= thisShimmer.SHIMMER_3)
+                if (thisShimmer.ShimmerVersion < thisShimmer.SHIMMER_3)
                     iAccelXShimmer = thisShimmer.getsignalindex('Accelerometer X');            % Determine the column index of the Accelerometer X-axis signal
                     iAccelYShimmer = thisShimmer.getsignalindex('Accelerometer Y');            % Determine the column index of the Accelerometer Y-axis signal
                     iAccelZShimmer = thisShimmer.getsignalindex('Accelerometer Z');            % Determine the column index of the Accelerometer Z-axis signal
@@ -10146,6 +10178,7 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
                         iAccelYShimmer = thisShimmer.getsignalindex('Low Noise Accelerometer Y');            % Determine the column index of the Accelerometer Y-axis signal
                         iAccelZShimmer = thisShimmer.getsignalindex('Low Noise Accelerometer Z');            % Determine the column index of the Accelerometer Z-axis signal
                     elseif (bitand(thisShimmer.EnabledSensors, hex2dec('1000'))>0)
+                        useWideRange = true;
                         iAccelXShimmer = thisShimmer.getsignalindex('Wide Range Accelerometer X');            % Determine the column index of the Accelerometer X-axis signal
                         iAccelYShimmer = thisShimmer.getsignalindex('Wide Range Accelerometer Y');            % Determine the column index of the Accelerometer Y-axis signal
                         iAccelZShimmer = thisShimmer.getsignalindex('Wide Range Accelerometer Z');            % Determine the column index of the Accelerometer Z-axis signal
@@ -10157,7 +10190,7 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
                 end
                 if strcmp(dataMode,'a')
                     accelUncalibratedData=double(parsedData(:,[iAccelXShimmer iAccelYShimmer iAccelZShimmer]));
-                    if ((thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3 && thisShimmer.getaccelrange ==0 && bitand(thisShimmer.EnabledSensors, hex2dec('80'))>0) || thisShimmer.ShimmerVersion ~= thisShimmer.SHIMMER_3)
+                    if ((thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3R && ~useWideRange) || (thisShimmer.ShimmerVersion ~= thisShimmer.SHIMMER_3R && ((thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3 && thisShimmer.getaccelrange ==0 && bitand(thisShimmer.EnabledSensors, hex2dec('80'))>0) || thisShimmer.ShimmerVersion ~= thisShimmer.SHIMMER_3)))
                         accelCalibratedData = thisShimmer.calibrateinertialsensordata(accelUncalibratedData,thisShimmer.AccelCalParametersAM,thisShimmer.AccelCalParametersSM,thisShimmer.AccelCalParametersOV);
                     elseif (bitand(thisShimmer.EnabledSensors, hex2dec('1000'))>0)
                         accelCalibratedData = thisShimmer.calibrateinertialsensordata(accelUncalibratedData,thisShimmer.DAccelCalParametersAM,thisShimmer.DAccelCalParametersSM,thisShimmer.DAccelCalParametersOV);
@@ -10211,9 +10244,9 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
                     
                 elseif strcmp(dataMode,'c')
                     accelUncalibratedData=double(parsedData(:,[iAccelXShimmer iAccelYShimmer iAccelZShimmer]));
-                    if ((thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3 && thisShimmer.getaccelrange ==0) || thisShimmer.ShimmerVersion ~= thisShimmer.SHIMMER_3)
+                    if ((thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3R && ~useWideRange) || (thisShimmer.ShimmerVersion ~= thisShimmer.SHIMMER_3R && ((thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3 && thisShimmer.getaccelrange ==0) || thisShimmer.ShimmerVersion ~= thisShimmer.SHIMMER_3)))
                         accelCalibratedData = thisShimmer.calibrateinertialsensordata(accelUncalibratedData,thisShimmer.AccelCalParametersAM,thisShimmer.AccelCalParametersSM,thisShimmer.AccelCalParametersOV);
-                    elseif (thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3 && thisShimmer.getaccelrange ~=0)
+                    elseif ((thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3R && useWideRange) || (thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3 && thisShimmer.getaccelrange ~=0))
                         accelCalibratedData = thisShimmer.calibrateinertialsensordata(accelUncalibratedData,thisShimmer.DAccelCalParametersAM,thisShimmer.DAccelCalParametersSM,thisShimmer.DAccelCalParametersOV);
                     end
                     accelData=accelCalibratedData;
@@ -10338,7 +10371,7 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
         
         function [accelData,signalName,signalFormat,signalUnit] = getwiderangeacceldata(thisShimmer, dataMode, parsedData)
              % Get wide range accelerometer data from input parsedData.
-            if (strcmp(thisShimmer.State,'Streaming') && thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3)  % Shimmer must be in a Shimmer3 in Streaming state
+            if (strcmp(thisShimmer.State,'Streaming') && (thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3 || thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3R))  % Shimmer must be in a Shimmer3 in Streaming state
                 
                 iAccelXShimmer = thisShimmer.getsignalindex('Wide Range Accelerometer X');            % Determine the column index of the Accelerometer X-axis signal
                 iAccelYShimmer = thisShimmer.getsignalindex('Wide Range Accelerometer Y');            % Determine the column index of the Accelerometer Y-axis signal
@@ -11088,7 +11121,7 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
                 
         function [adcData,signalName,signalFormat,signalUnit] = getadcdata(thisShimmer, dataMode,parsedData)
             % Gets AD-converter data from input parsedData.
-            if (strcmp(thisShimmer.State,'Streaming') && thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3 && ~thisShimmer.GetADCFlag)                   % Shimmer must be in a Streaming state. Only supported for Shimmer3
+            if (strcmp(thisShimmer.State,'Streaming') && (thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3 || thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3R) && ~thisShimmer.GetADCFlag)                   % Shimmer must be in a Streaming state. Only supported for Shimmer3
                 iExtAdcA7 = thisShimmer.getsignalindex('External ADC A7');
                 iExtAdcA6 = thisShimmer.getsignalindex('External ADC A6');
                 iExtAdcA15 = thisShimmer.getsignalindex('External ADC A15');
@@ -11442,7 +11475,7 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
             % Gets Shimmer battery voltage data from input parsedData.
             if (strcmp(thisShimmer.State,'Streaming'))                                 % Shimmer must be in a Streaming state
                 
-                if (thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3)
+                if (thisShimmer.ShimmerVersion >= thisShimmer.SHIMMER_3)
                     iExpBA7Shimmer = thisShimmer.getsignalindex('Battery Voltage');    % Determine the column index of the ExpBoard_A7 signal
                     iExpBA0Shimmer = [];
                 else
@@ -11463,7 +11496,7 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
                 
                 %check battery voltage and send led alert if low
                 expBoardUncalibratedData=double(parsedData(:,iExpBShimmer));
-                if (thisShimmer.ShimmerVersion ~= thisShimmer.SHIMMER_3)
+                if (thisShimmer.ShimmerVersion < thisShimmer.SHIMMER_3)
                     [expBoardCalibratedData(:,1)] = thisShimmer.calibrateu12ADCValue(expBoardUncalibratedData(:,1),0,3,1)*1.988; % as the voltage is divided multiply it by Z1=698 ; Z2=706 ; Vout=Z2/(Z2+Z1)*Vin
                     [expBoardCalibratedData(:,2)] = thisShimmer.calibrateu12ADCValue(expBoardUncalibratedData(:,2),0,3,1)*2; % as the voltage is divided multiply it by two
                     battVoltData=expBoardCalibratedData;
@@ -11492,7 +11525,7 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
                 
                 if strcmp(dataMode,'a')
                     expBoardUncalibratedData=double(parsedData(:,iExpBShimmer));
-                     if (thisShimmer.ShimmerVersion ~= thisShimmer.SHIMMER_3)
+                     if (thisShimmer.ShimmerVersion < thisShimmer.SHIMMER_3)
                          [expBoardCalibratedData(:,1)] = thisShimmer.calibrateu12ADCValue(expBoardUncalibratedData(:,1),0,3,1)*1.988; % as the voltage is divided multiply it by Z1=698 ; Z2=706 ; Vout=Z2/(Z2+Z1)*Vin
                          [expBoardCalibratedData(:,2)] = thisShimmer.calibrateu12ADCValue(expBoardUncalibratedData(:,2),0,3,1)*2; % as the voltage is divided multiply it by two
                      else
@@ -11546,7 +11579,7 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
                     
                 elseif strcmp(dataMode,'c')
                     expBoardUncalibratedData=double(parsedData(:,iExpBShimmer));
-                    if (thisShimmer.ShimmerVersion ~= thisShimmer.SHIMMER_3)
+                    if (thisShimmer.ShimmerVersion < thisShimmer.SHIMMER_3)
                         [expBoardCalibratedData(:,1)] = thisShimmer.calibrateu12ADCValue(expBoardUncalibratedData(:,1),0,3,1)*1.988; % as the voltage is divided multiply it by Z1=698 ; Z2=706 ; Vout=Z2/(Z2+Z1)*Vin
                         [expBoardCalibratedData(:,2)] = thisShimmer.calibrateu12ADCValue(expBoardUncalibratedData(:,2),0,3,1)*2; % as the voltage is divided multiply it by two
                     else
@@ -11580,12 +11613,14 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
             % Gets Shimmer3 BMP180/BMP280 - Pressure sensor data from input parsedData.
             if (thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3 && thisShimmer.FirmwareCompatibilityCode < 2 )
                 disp('Warning: getpressuredata - Command not supported for this firmware version, please update firmware.')
-            elseif (strcmp(thisShimmer.State,'Streaming') && thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3) % Shimmer must be in a Streaming state
+            elseif (strcmp(thisShimmer.State,'Streaming') && (thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3 || thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3R)) % Shimmer must be in a Streaming state
                 iPressure = thisShimmer.getsignalindex('Pressure');                                               % Determine the column index of the BMP180/BMP280 Pressure signal
                 iTemperature = thisShimmer.getsignalindex('Temperature');                                         % Determine the column index of the BMP180/BMP280 Temperature signal
                 pressureUncalibratedData=double(parsedData(:,iPressure));
                 temperatureUncalibratedData=double(parsedData(:,iTemperature));
-                if thisShimmer.HardwareCompatibilityCode < 2
+                if thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3R
+                    % Shimmer3R: the raw u24 pressure and temperature values are used as received
+                elseif thisShimmer.HardwareCompatibilityCode < 2
                     pressureUncalibratedData=bitshift(pressureUncalibratedData,-(8-thisShimmer.PressureResolution));
                 elseif thisShimmer.HardwareCompatibilityCode == 2
                     temperatureUncalibratedData = bitshift(temperatureUncalibratedData,4);
@@ -11800,6 +11835,10 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
                 
                
                 iGSRShimmer = thisShimmer.getsignalindex('GSR Raw');       % Determine the column index of the GSR signal
+                if (thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3R)
+                    [gsrData,signalName,signalFormat,signalUnit] = getgsrdata3r(thisShimmer, dataMode, parsedData(:,iGSRShimmer));
+                    return;
+                end
                 gsrRange=thisShimmer.GsrRange;
                 newGSRRange=gsrRange;
                 for i=1:length(parsedData(:,iGSRShimmer))
@@ -11950,6 +11989,165 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
             
         end
         
+        function setdefaultcalibrationparameters3r(thisShimmer, sensorName)
+            % Sets the default calibration parameters of a Shimmer3R sensor, for use when the Shimmer holds no
+            % calibration of its own. Values are those of the Shimmer Java API (SensorLSM6DSV, SensorLIS2DW12,
+            % SensorLIS2MDL); the Shimmer3 defaults do not apply as the Shimmer3R uses different sensors.
+            switch sensorName
+                case 'Accelerometer'                                       % Low noise accelerometer, LSM6DSV
+                    idx = min(max(double(thisShimmer.LNAccelRange),0),3) + 1;
+                    thisShimmer.AccelCalParametersOV = thisShimmer.AccelLowNoiseCalParametersOVShimmer3R;
+                    thisShimmer.AccelCalParametersAM = thisShimmer.AccelLowNoiseCalParametersAMShimmer3R;
+                    thisShimmer.AccelCalParametersSM = eye(3)*thisShimmer.AccelLowNoiseCalSensitivityShimmer3R(idx);
+                case 'WideRangeAccelerometer'                              % Wide range accelerometer, LIS2DW12
+                    idx = min(max(double(thisShimmer.AccelRange),0),3) + 1;
+                    thisShimmer.DAccelCalParametersOV = thisShimmer.AccelWideRangeCalParametersOVShimmer3R;
+                    thisShimmer.DAccelCalParametersAM = thisShimmer.AccelWideRangeCalParametersAMShimmer3R;
+                    thisShimmer.DAccelCalParametersSM = eye(3)*thisShimmer.AccelWideRangeCalSensitivityShimmer3R(idx);
+                case 'Gyroscope'                                           % LSM6DSV
+                    idx = min(max(double(thisShimmer.GyroRange),0),5) + 1;
+                    thisShimmer.GyroCalParametersOV = thisShimmer.GyroCalParametersOVShimmer3R;
+                    thisShimmer.GyroCalParametersAM = thisShimmer.GyroCalParametersAMShimmer3R;
+                    thisShimmer.GyroCalParametersSM = eye(3)*thisShimmer.GyroCalSensitivityShimmer3R(idx);
+                case 'Magnetometer'                                        % LIS2MDL, fixed range
+                    thisShimmer.MagneCalParametersOV = thisShimmer.MagneCalParametersOVShimmer3R;
+                    thisShimmer.MagneCalParametersAM = thisShimmer.MagneCalParametersAMShimmer3R;
+                    thisShimmer.MagneCalParametersSM = thisShimmer.MagneCalParametersSMShimmer3R;
+            end
+        end % function setdefaultcalibrationparameters3r
+
+        function isRead = readpressurecoefficients3r(thisShimmer)
+            % Reads the pressure sensor identity and calibration coefficients of a Shimmer3R (command 0xA7,
+            % response 0xA6 | length | sensor id | coefficients). Sensor id 2 = BMP390 (21 coefficient bytes),
+            % 3 = BMP581 (no coefficients).
+            isRead = false;
+            thisShimmer.Pressure3RCoefficients = [];                                % drop any values from a previous unit so a failed read cannot reuse them
+            thisShimmer.Pressure3RSensorId = 'Nan';
+            clearreaddatabuffer(thisShimmer);
+            writetocomport(thisShimmer, char(hex2dec('A7')));
+            if ~waitforack(thisShimmer, thisShimmer.DEFAULT_TIMEOUT)
+                fprintf(strcat('Warning: readpressuresensorcalibrationcoefficients - Get calibration coefficients command response expected but not returned for Shimmer COM',thisShimmer.ComPort,'.\n'));
+                return;
+            end
+            serialData = [];
+            nIterations = 0;
+            while (nIterations < 4 && (length(serialData) < 3 || length(serialData) < 2 + double(serialData(2))))
+                [tempSerialData, isFileOpen] = readdatabuffer(thisShimmer, inf);
+                serialData = [serialData; tempSerialData];
+                pause(.2);
+                nIterations = nIterations + 1;
+            end
+            if (length(serialData) >= 3 && double(serialData(1)) == hex2dec('A6'))
+                sensorId = double(serialData(3));
+                nCoeff = double(serialData(2)) - 1;
+                if (sensorId == 2 && nCoeff == 21 && length(serialData) >= 24)
+                    c = double(serialData(4:24));
+                    u16 = @(k) c(k) + 256*c(k+1);                                   % unsigned 16 bit, little endian, k is 1-based
+                    i16 = @(k) u16(k) - 65536*(u16(k) >= 32768);
+                    i8 = @(k) c(k) - 256*(c(k) >= 128);
+                    s.T1 = u16(1) * 256;                                            % datasheet: NVM_PAR_T1 / 2^-8
+                    s.T2 = u16(3) / 2^30;
+                    s.T3 = i8(5) / 2^48;
+                    s.P1 = (i16(6) - 16384) / 2^20;
+                    s.P2 = (i16(8) - 16384) / 2^29;
+                    s.P3 = i8(10) / 2^32;
+                    s.P4 = i8(11) / 2^37;
+                    s.P5 = u16(12) * 8;                                             % datasheet: NVM_PAR_P5 / 2^-3
+                    s.P6 = u16(14) / 2^6;
+                    s.P7 = i8(16) / 2^8;
+                    s.P8 = i8(17) / 2^15;
+                    s.P9 = i16(18) / 2^48;
+                    s.P10 = i8(20) / 2^48;
+                    s.P11 = i8(21) / 2^65;
+                    thisShimmer.Pressure3RCoefficients = s;
+                    thisShimmer.Pressure3RSensorId = 2;
+                    thisShimmer.DefaultPressureCalibrationParameters = false;       % coefficients are the Shimmer's own
+                    isRead = true;
+                elseif (sensorId == 3)
+                    thisShimmer.Pressure3RCoefficients = [];
+                    thisShimmer.Pressure3RSensorId = 3;
+                    thisShimmer.DefaultPressureCalibrationParameters = false;       % BMP581 needs no coefficients
+                    isRead = true;
+                end
+            end
+            if ~isRead
+                fprintf(strcat('Warning: readpressuresensorcalibrationcoefficients - Shimmer3R pressure sensor coefficients not read for Shimmer COM',thisShimmer.ComPort,'. Pressure data will be NaN.\n'));
+            end
+        end % function readpressurecoefficients3r
+
+        function calibratedData = calibratepressuredata3r(thisShimmer, UP, UT)
+            % Shimmer3R pressure (Pa) and temperature (Celsius) from the raw u24 values. Output columns are
+            % [pressure temperature]. BMP390: Bosch datasheet compensation using the coefficients read from the
+            % Shimmer. BMP581: P = UP / 64, T = signed 24 bit UT / 65536.
+            UP = double(UP);
+            UT = double(UT);
+            c = thisShimmer.Pressure3RCoefficients;
+            if (isnumeric(thisShimmer.Pressure3RSensorId) && thisShimmer.Pressure3RSensorId == 3)
+                T = UT;
+                T(T >= 2^23) = T(T >= 2^23) - 2^24;
+                T = T / 65536;
+                P = UP / 64;
+            elseif (isnumeric(thisShimmer.Pressure3RSensorId) && thisShimmer.Pressure3RSensorId == 2 && isstruct(c))
+                pd1 = UT - c.T1;
+                T = pd1 .* c.T2 + pd1.^2 .* c.T3;
+                T = min(max(T, -40), 85);
+                out1 = c.P5 + c.P6 .* T + c.P7 .* T.^2 + c.P8 .* T.^3;
+                out2 = UP .* (c.P1 + c.P2 .* T + c.P3 .* T.^2 + c.P4 .* T.^3);
+                P = out1 + out2 + UP.^2 .* (c.P9 + c.P10 .* T) + UP.^3 .* c.P11;
+                P = min(max(P, 30000), 125000);
+            else
+                P = nan(size(UP));
+                T = nan(size(UT));
+            end
+            calibratedData = [P T];
+        end % function calibratepressuredata3r
+
+        function [gsrData,signalName,signalFormat,signalUnit] = getgsrdata3r(thisShimmer, dataMode, rawGsr)
+            % Shimmer3R GSR: same front end equation as the Shimmer Java API (SensorGSR): 12 bit ADC at 3 V,
+            % amplifier reference 0.5 V, R = Rf / (V/0.5 - 1). In auto range the range is the top two bits of the
+            % raw value. A code below 683 (open circuit) decodes as range 3 at code 683. Result in kohms.
+            rawGsr = double(rawGsr);
+            rangeSetting = double(thisShimmer.GsrRange);
+            rf = [40.2 287 1000 3300];
+            minMax = [8 63; 63 220; 220 680; 680 4700];
+            adc = double(bitand(uint16(rawGsr),4095));
+            if (rangeSetting == 4)
+                rng = double(bitshift(bitand(uint16(rawGsr),49152),-14));
+            else
+                rng = rangeSetting*ones(size(rawGsr));
+            end
+            lowCodes = adc < 683;
+            adc(lowCodes) = 683;
+            rng(lowCodes) = 3;
+            volts = adc*3.0/4095;
+            kohms = rf(rng+1)'./((volts/0.5)-1);
+            if (rangeSetting == 4)
+                kohms = max(minMax(1,1),kohms);
+            else
+                kohms = min(max(kohms,minMax(rangeSetting+1,1)),minMax(rangeSetting+1,2));
+            end
+            if strcmp(dataMode,'a')
+                gsrData = [rawGsr kohms];
+                signalName = {'GSR','GSR'};
+                signalFormat = {'RAW','CAL'};
+                signalUnit = {'no units','kohms'};
+            elseif strcmp(dataMode,'u')
+                gsrData = rawGsr;
+                signalName = {'GSR'};
+                signalFormat = {'RAW'};
+                signalUnit = {'no units'};
+            elseif strcmp(dataMode,'c')
+                gsrData = kohms;
+                signalName = {'GSR'};
+                signalFormat = {'CAL'};
+                signalUnit = {'kohms'};
+            else
+                gsrData = [];
+                signalName = {}; signalFormat = {}; signalUnit = {};
+                disp('Warning: getgsrdata - Wrong data mode specified');
+            end
+        end % function getgsrdata3r
+
         function calibratedData = calibratepressuredata(thisShimmer, UP, UT)
             % Calibration of Shimmer3 BMP180/BMP280 Pressure sensor data - with
             % parameters: UP, UT.
@@ -11959,6 +12157,8 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
             calibratedData = [];
             if (thisShimmer.ShimmerVersion < thisShimmer.SHIMMER_3)
                 fprintf('Warning: calibratepressuredata - Calibrate pressure data is not supported for Shimmer2/2r.\n')
+            elseif (thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3R)
+                calibratedData = calibratepressuredata3r(thisShimmer, UP, UT);
             elseif (thisShimmer.FirmwareCompatibilityCode < 2)
                 fprintf('Warning: calibratepressuredata - Calibrate pressure data is not supported for this firmware version, please update firmware.\n')
             elseif (thisShimmer.HardwareCompatibilityCode < 2)
@@ -12377,6 +12577,11 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
                             msbArray(:,1) = uint16(bitand(15,framedData(:,iColFramedData + 1)));     % Extract the most significant byte, set 4 MSBs to 0 and convert to unsigned 16bit
                             parsedData(:,iColParsedData) = int32(256*msbArray + lsbArray);           % Convert to signed 32bit integer to enable creation of array of all data
                             iColFramedData = iColFramedData + 2;                                     % Increment column offset by 2 bytes for next column of sensor data
+                        case('u14')
+                            lsbArray(:,1) = uint16(framedData(:,iColFramedData + 0));                % Least significant byte
+                            msbArray(:,1) = uint16(bitand(63,framedData(:,iColFramedData + 1)));     % Most significant byte, 2 MSBs set to 0 (14 bit value)
+                            parsedData(:,iColParsedData) = int32(256*msbArray + lsbArray);
+                            iColFramedData = iColFramedData + 2;
                         case('u16')
                             lsbArray(:,1) = uint16(framedData(:,iColFramedData));                    % Extract the least significant byte and convert to unsigned 16bit
                             msbArray(:,1) = uint16(framedData(:,iColFramedData + 1));                % Extract the most significant byte and convert to unsigned 16bit
