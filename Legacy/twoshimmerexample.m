@@ -82,7 +82,7 @@ if (shimmer1.connect && shimmer2.connect)                                  % TRU
             end
            
             if (isempty(uncalibDataShimmer1)~=1)
-                if (shimmer1.ShimmerVersion == 3)                              % get signal indices for Shimmer3
+                if (shimmer1.ShimmerVersion >= 3)                              % get signal indices for Shimmer3 and Shimmer3R
                     chIndex(1) = find(ismember(signalName, 'Low Noise Accelerometer X'));
                     chIndex(2) = find(ismember(signalName, 'Low Noise Accelerometer Y'));
                     chIndex(3) = find(ismember(signalName, 'Low Noise Accelerometer Z'));
@@ -110,7 +110,7 @@ if (shimmer1.connect && shimmer2.connect)                                  % TRU
             end
                     
             if (isempty(uncalibDataShimmer2)~=1)
-                if (shimmer2.ShimmerVersion == 3)                              % get signal indices for Shimmer3
+                if (shimmer2.ShimmerVersion >= 3)                              % get signal indices for Shimmer3 and Shimmer3R
                     chIndex2(1) = find(ismember(signalName, 'Low Noise Accelerometer X'));
                     chIndex2(2) = find(ismember(signalName, 'Low Noise Accelerometer Y'));
                     chIndex2(3) = find(ismember(signalName, 'Low Noise Accelerometer Z'));
