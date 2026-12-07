@@ -95,7 +95,7 @@ if (shimmer1.connect && shimmer2.connect)                                  % TRU
                 set(0,'CurrentFigure',h.figure1);           
                 plot(accelDataShimmer1);                                       % Plot the accelerometer data
                 title('Shimmer 1 Accelerometer Data');                         % Add title to the plot
-                axis([0 NO_SAMPLES_IN_PLOT 0 4095]);                           % Define min and max values for axis , Shimmer 3 has an int16 for the digital accel so users can change accordingly
+                xlim([0 NO_SAMPLES_IN_PLOT]);                           % Define the x axis; the y axis scales to the data, as the Shimmer3 and Shimmer3R digital accelerometers give 16 bit values
                 legend(char(signalName{chIndex(1)}),char(signalName{chIndex(2)}),char(signalName{chIndex(3)}))                          % Add legend to plot
 
             end
@@ -123,7 +123,7 @@ if (shimmer1.connect && shimmer2.connect)                                  % TRU
                 set(0,'CurrentFigure',h.figure2);                     
                 plot(accelDataShimmer2);                                   % Plot the gyroscope data
                 title('Shimmer 2 Accelerometer Data');                     % Add title to the plot
-                axis([0 NO_SAMPLES_IN_PLOT 0 4095]);                       % Define min and max values for axis , Shimmer 3 has an int16 for the digital accel so users can change accordingly
+                xlim([0 NO_SAMPLES_IN_PLOT]);                       % Define the x axis; the y axis scales to the data, as the Shimmer3 and Shimmer3R digital accelerometers give 16 bit values
                 legend(char(signalName{chIndex2(1)}),char(signalName{chIndex2(2)}),char(signalName{chIndex2(3)}))                              % Add legend to plot
             end       
             elapsedTime = elapsedTime + toc;                               % Stop timer and add to elapsed time

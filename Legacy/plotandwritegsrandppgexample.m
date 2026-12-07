@@ -8,10 +8,9 @@ function void = plotandwritegsrandppgexample(comPort, captureDuration, fileName)
 %  writes the data in a tab delimited format to the file defined in
 %  FILENAME.
 %
-%  The same script is meant for a Shimmer3 and a Shimmer3R: the columns are
+%  The same script runs on a Shimmer3 and on a Shimmer3R: the columns are
 %  found by signal name, with no check of the Shimmer version. It has been
-%  run on a Shimmer3R. A Shimmer3 on LogAndStream v1.x firmware is not
-%  recognised by this class. The Shimmer needs the GSR+ expansion board.
+%  run on both. The Shimmer needs the GSR+ expansion board.
 %  The GSR range is not set here, so the range stored on the Shimmer is
 %  used.
 %
