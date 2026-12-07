@@ -7481,17 +7481,21 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
                             if(thisShimmer.FirmwareIdentifier == 1)        % BtStream firmware identified
                                 thisShimmer.FullFirmwareName = ['BtStream v', num2str(thisShimmer.FirmwareMajorVersion),'.',num2str(thisShimmer.FirmwareMinorVersion),'.', num2str(thisShimmer.FirmwareInternal)];
                                 disp(['Firmware version ' thisShimmer.FullFirmwareName ' Detected for Shimmer COM' thisShimmer.ComPort]);
-                                if(thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3 && thisShimmer.FirmwareMajorVersion == 0 && thisShimmer.FirmwareMinorVersion == 1)
+                                % The compatibility code is a capability level that the rest of the class compares with
+                                % >= and <, so a later firmware must get the highest level, not none: compare major.minor
+                                % as one number (any 1.x is above every 0.x) instead of matching major version 0.
+                                fwNumber = double(thisShimmer.FirmwareMajorVersion)*1000 + double(thisShimmer.FirmwareMinorVersion);
+                                if(thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3 && fwNumber == 1)
                                     thisShimmer.FirmwareCompatibilityCode = 1;
-                                elseif(thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3 && thisShimmer.FirmwareMajorVersion == 0 && thisShimmer.FirmwareMinorVersion == 2)
+                                elseif(thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3 && fwNumber == 2)
                                     thisShimmer.FirmwareCompatibilityCode = 2;
-                                elseif(thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3 && thisShimmer.FirmwareMajorVersion == 0 && thisShimmer.FirmwareMinorVersion == 3)
+                                elseif(thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3 && fwNumber == 3)
                                     thisShimmer.FirmwareCompatibilityCode = 3;
-                                elseif(thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3 && thisShimmer.FirmwareMajorVersion == 0 && thisShimmer.FirmwareMinorVersion == 4)
+                                elseif(thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3 && fwNumber == 4)
                                     thisShimmer.FirmwareCompatibilityCode = 4;
-                                elseif(thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3 && thisShimmer.FirmwareMajorVersion == 0 && thisShimmer.FirmwareMinorVersion >= 8)
+                                elseif(thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3 && fwNumber >= 8)
                                     thisShimmer.FirmwareCompatibilityCode = 7;
-                                elseif(thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3 && thisShimmer.FirmwareMajorVersion == 0 && thisShimmer.FirmwareMinorVersion >= 5)
+                                elseif(thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3 && fwNumber >= 5)
                                     thisShimmer.FirmwareCompatibilityCode = 5;
                                 elseif(thisShimmer.ShimmerVersion < thisShimmer.SHIMMER_3 )
                                     thisShimmer.FirmwareCompatibilityCode = 1;
@@ -7502,13 +7506,14 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
                             elseif(thisShimmer.FirmwareIdentifier == 3)    % LogAndStream firmware identified
                                 thisShimmer.FullFirmwareName = ['LogAndStream v', num2str(thisShimmer.FirmwareMajorVersion),'.',num2str(thisShimmer.FirmwareMinorVersion),'.', num2str(thisShimmer.FirmwareInternal)];
                                 disp(['Firmware version ' thisShimmer.FullFirmwareName ' Detected for Shimmer COM' thisShimmer.ComPort]);
-                                if(thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3 && thisShimmer.FirmwareMajorVersion == 0 && thisShimmer.FirmwareMinorVersion == 1)
+                                fwNumber = double(thisShimmer.FirmwareMajorVersion)*1000 + double(thisShimmer.FirmwareMinorVersion);   % see the BtStream branch above
+                                if(thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3 && fwNumber == 1)
                                     thisShimmer.FirmwareCompatibilityCode = 3;
-                                elseif(thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3 && thisShimmer.FirmwareMajorVersion == 0 && thisShimmer.FirmwareMinorVersion >= 6)
+                                elseif(thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3 && fwNumber >= 6)
                                     thisShimmer.FirmwareCompatibilityCode = 6;
-                                elseif(thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3 && thisShimmer.FirmwareMajorVersion == 0 && thisShimmer.FirmwareMinorVersion == 2)
+                                elseif(thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3 && fwNumber == 2)
                                     thisShimmer.FirmwareCompatibilityCode = 4;
-                                elseif(thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3 && thisShimmer.FirmwareMajorVersion == 0 && thisShimmer.FirmwareMinorVersion >= 3)
+                                elseif(thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3 && fwNumber >= 3)
                                     thisShimmer.FirmwareCompatibilityCode = 5;
                                 elseif(thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3R)
                                     thisShimmer.FirmwareCompatibilityCode = 6;
