@@ -1,15 +1,15 @@
 # Introduction
 The Shimmer Matlab Instrument Driver package is a set of Matlab .m files designed to assist users of the 
-Shimmer2, Shimmer2r, Shimmer3 and Verisense in the development of Shimmer based applications in Matlab. Please proceed [to](https://github.com/ShimmerEngineering/Shimmer-MATLAB-ID/tree/master/VerisenseTools) for Verisense.
+Shimmer2, Shimmer2r, Shimmer3 and Verisense in the development of Shimmer based applications in Matlab. Please proceed [to](https://github.com/ShimmerResearch/Shimmer-MATLAB-ID/tree/master/VerisenseTools) for Verisense.
 
 For Shimmer 3 devices to begin using the Shimmer Matlab Instrument Driver please refer to the
 Shimmer Matlab Instrument Driver User Manual. In order to communicate changes more effectively we will be transitioning to the use of Github and will no longer be updating the user guide from Rev2.9 onwards. We will maintain providing keeping the user guide in the repository for Shimmer3 users.
 
-**Support for Shimmer3R can now be found [here](https://github.com/ShimmerEngineering/Shimmer-MATLAB-ID/tree/v3.0.0)**
+**Support for Shimmer3R can now be found [here](https://github.com/ShimmerResearch/Shimmer-MATLAB-ID/tree/v3.0.0)**
 
 **Shimmer3R with this (legacy) class:** `ShimmerHandleClass` also runs on a Shimmer3R over Bluetooth Classic, with the Realterm driver. It supports the low noise and wide range accelerometers, the gyroscope, the magnetometer, GSR, the internal ADC channels (`INT A1`, `INT A12` and `INT A13`, for example the PPG), and the pressure and temperature sensors. See `plotandwritegsrandppgexample.m` for GSR and PPG. `EXT A6` and `EXT A15` cannot be enabled on a Shimmer3R. The v3.0.0 tree above remains the Shimmer3R version, built on the Java API without Realterm.
 
-# [Rev3.0.0 (Alpha)](https://github.com/ShimmerEngineering/Shimmer-MATLAB-ID/tree/v3.0.0)
+# [Rev3.0.0 (Alpha)](https://github.com/ShimmerResearch/Shimmer-MATLAB-ID/tree/v3.0.0)
 Release date 4/11/2025, will merge into master by early February, feedback is welcomed
 
 ## Changes since Rev 2.9
