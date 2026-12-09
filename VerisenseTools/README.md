@@ -4,7 +4,7 @@ Currently the Verisense Matlab Examples are released as a Pre-Alpha release
 Please refer to our [support policy](https://shimmersensing.com/support/wireless-sensor-networks-documentation/) on Pre-Alpha/Alpha Releases
 
 ## Introduction
-These examples is to help users get started with using the Verisense device. The Verisense [datarecordingexample](https://github.com/ShimmerEngineering/Shimmer-MATLAB-ID/blob/master/VerisenseTools/datarecordingexample.m) is the best example to start with.
+These examples is to help users get started with using the Verisense device. The Verisense [datarecordingexample](https://github.com/ShimmerResearch/Shimmer-MATLAB-ID/blob/master/VerisenseTools/datarecordingexample.m) is the best example to start with.
 
 
 ## Hardware Supported
@@ -13,18 +13,18 @@ These examples is to help users get started with using the Verisense device. The
 
 ## Minimum Matlab Version Tested On
 - Matlab 12 (Windows)
-_Note:_ The provided Verisense Matlab examples uses the c# API executable example provided [here](https://github.com/ShimmerEngineering/Shimmer-C-API/tree/master/ShimmerBLE/ConsoleTools/VerisenseConfigureAndSyncConsole) to communicate with the Verisense device via BLE. While the example does support linux (tested on Ubuntu) we've not tested it with Matlab running on linux. 
+_Note:_ The provided Verisense Matlab examples uses the c# API executable example provided [here](https://github.com/ShimmerResearch/Shimmer-C-API/tree/master/ShimmerBLE/ConsoleTools/VerisenseConfigureAndSyncConsole) to communicate with the Verisense device via BLE. While the example does support linux (tested on Ubuntu) we've not tested it with Matlab running on linux. 
 
 ## Functionality Supported
-- Configuring via BLE, we currently only support a limited amount of [default configurations](https://github.com/ShimmerEngineering/Shimmer-C-API/wiki/Verisense-Default-Configurations), do get in touch with us if you require a different set of configurations
+- Configuring via BLE, we currently only support a limited amount of [default configurations](https://github.com/ShimmerResearch/Shimmer-C-API/wiki/Verisense-Default-Configurations), do get in touch with us if you require a different set of configurations
 - Logged Sensor Data Syncing via BLE
-_note: syncing is the retrieval of logged sensor data in a binary file fomat. **this binary file can be [parsed using this Java app](https://github.com/ShimmerEngineering/Shimmer-MATLAB-ID/tree/master/VerisenseTools/FileParser), however users should be aware that we do not provide file parsing source code**_
+_note: syncing is the retrieval of logged sensor data in a binary file fomat. **this binary file can be [parsed using this Java app](https://github.com/ShimmerResearch/Shimmer-MATLAB-ID/tree/master/VerisenseTools/FileParser), however users should be aware that we do not provide file parsing source code**_
 
 ## VerisenseConfigureAndSyncConsoleApp
-The console app is used to communicate with the Verisense device. It can be used to configure the Verisense device and run data sync. For more details regarding the console app, can refer to [VerisenseConfigureAndSyncConsoleApp](https://github.com/ShimmerEngineering/Shimmer-C-API/blob/master/ShimmerBLE/ConsoleTools/README.md)
+The console app is used to communicate with the Verisense device. It can be used to configure the Verisense device and run data sync. For more details regarding the console app, can refer to [VerisenseConfigureAndSyncConsoleApp](https://github.com/ShimmerResearch/Shimmer-C-API/blob/master/ShimmerBLE/ConsoleTools/README.md)
 
 ## FileParser
-The file parser is used to parsed the binary files generated after data sync. For more details regarding the file parser and parsed file, can refer to [file parser](https://github.com/ShimmerEngineering/Shimmer-C-API/blob/master/ShimmerBLE/FileParser/README.md)
+The file parser is used to parsed the binary files generated after data sync. For more details regarding the file parser and parsed file, can refer to [file parser](https://github.com/ShimmerResearch/Shimmer-C-API/blob/master/ShimmerBLE/FileParser/README.md)
 
 ## syncandparseexample
 This example is used to synchronize and parse the data of a Verisense device via Bluetooth
