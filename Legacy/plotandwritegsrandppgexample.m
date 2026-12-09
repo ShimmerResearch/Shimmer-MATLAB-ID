@@ -14,9 +14,10 @@ function void = plotandwritegsrandppgexample(comPort, captureDuration, fileName)
 %  The GSR range is not set here, so the range stored on the Shimmer is
 %  used.
 %
-%  NOTE: On a Shimmer3R the PPG reads high for the first few seconds after
-%  streaming starts (3 to 6 seconds on the bench), then settles. Disregard
-%  the first seconds of the PPG signal.
+%  NOTE: The PPG takes a few seconds to settle after streaming starts, on a
+%  Shimmer3 and on a Shimmer3R. On the bench it read near 0 mV for about 2
+%  seconds on some units, and high (about 2.8 V) for 3 to 6 seconds on
+%  another. Disregard the first 6 seconds of the PPG signal.
 %
 %  SYNOPSIS: plotandwritegsrandppgexample(comPort, captureDuration, fileName)
 %
