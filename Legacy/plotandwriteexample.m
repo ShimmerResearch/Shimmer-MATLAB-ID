@@ -94,7 +94,7 @@ if (shimmer.connect)                                                       % TRU
                  
                
                  chIndex(1) = find(ismember(signalNameArray, 'Time Stamp'));   % get signal indices
-                 if (shimmer.ShimmerVersion == 3)                              % for Shimmer3
+                 if (shimmer.ShimmerVersion >= 3)                              % for Shimmer3 and Shimmer3R
                      chIndex(2) = find(ismember(signalNameArray, 'Low Noise Accelerometer X'));
                      chIndex(3) = find(ismember(signalNameArray, 'Low Noise Accelerometer Y'));
                      chIndex(4) = find(ismember(signalNameArray, 'Low Noise Accelerometer Z'));
