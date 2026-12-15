@@ -417,6 +417,7 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
         WarningGetUncalibratedData = 0;                                    % Warning flag     
         WarningGetDeprecatedGetData = 0;                                   % Warning flag    
         GetADCFlag = 0;                                                    % Flag for getdata/getadcdata
+        GsrFixedRangeNoticeGiven = 0;                                      % Flag: the fixed GSR range notice was printed for this stream (Shimmer3R)
         
     end
        
@@ -1384,8 +1385,17 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
             %
             %   EXAMPLE: isSet = shimmer1.setaccelrange(0);
             %
+            %   NOTE: On a Shimmer3R the range cannot be set with this class. The
+            %   function prints a warning and returns 0.
+            %
             %   See also getaccelrange
             
+            isSet = false;                                                 % Returned as false when the command is not supported for this Shimmer
+            if (thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3R)
+                fprintf(strcat('Warning: setaccelrange - The accelerometer ranges of a Shimmer3R cannot be set with this class (LNAccelRange holds the stored low noise accelerometer range).\n'));
+                return;
+            end
+
             if (strcmp(thisShimmer.State,'Connected'))                     % Shimmer must be in a Connected state
                 
                 isWritten = writeaccelrange(thisShimmer,accelRange);       % Write accelerometer range to the Shimmer
@@ -1478,8 +1488,8 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
             %   SYNOPSIS: isSet = thisShimmer.setgsrrange(gsrRange)
             %
             %   INPUT: gsrRange - Numeric value defining the desired gsr range.
-            %                     Valid range settings are 0 (10kohm to 56kohm),
-            %                     1 (56kohm to 220kohm), 2 (220kohm to 680kohm),
+            %                     Valid range settings are 0 (8kohm to 63kohm),
+            %                     1 (63kohm to 220kohm), 2 (220kohm to 680kohm),
             %                     3 (680kohm to 4.7Mohm) and 4 (Auto Range).
             %
             %   OUTPUT: isSet - Boolean value which indicates if the operation was
@@ -1539,9 +1549,15 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
             %
             %   EXAMPLE: isSet = shimmer1.setmagrange(1);
             %
+            %   NOTE: On a Shimmer3R the range cannot be set with this class. The
+            %   function prints a warning and returns 0.
+            %
             %   See also getmagrange
             
-            if (thisShimmer.FirmwareCompatibilityCode == 0)
+            isSet = false;                                                 % Returned as false when the command is not supported for this Shimmer
+            if (thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3R)
+                fprintf(strcat('Warning: setmagrange - The mag range of a Shimmer3R cannot be set with this class.\n'));
+            elseif (thisShimmer.FirmwareCompatibilityCode == 0)
                 fprintf(strcat('Warning: setmagrange - Command not supported for this firmware version, please update firmware.\n'));
             elseif (thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3 && thisShimmer.HardwareCompatibilityCode == 2)
                 fprintf(strcat('Warning: setmagrange - Shimmer3 with LSM303AHTR has a fixed mag range of 49.152 gauss.\n'));
@@ -1633,9 +1649,13 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
             %
             %   EXAMPLE: isSet = shimmer1.setgyrorange(1);
             %
+            %   NOTE: On a Shimmer3R the range cannot be set with this class. The
+            %   function prints a warning and returns 0.
+            %
             %   See also getgyrorange
             
             
+            isSet = false;                                                 % Returned as false when the command is not supported for this Shimmer
             if (strcmp(thisShimmer.State,'Connected'))                     % Shimmer must be in a Connected state
                 if (thisShimmer.ShimmerVersion == thisShimmer.SHIMMER_3)
                     isWritten = writegyrorange(thisShimmer,gyroRange);     % Write gyro range to the Shimmer
@@ -1664,7 +1684,7 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
                         isSet = false;
                     end
                 else
-                    fprintf(strcat('Warning: setgyrorange - Command only supported on Shimmer3.'));
+                    fprintf(strcat('Warning: setgyrorange - Command only supported on Shimmer3. The gyroscope range of a Shimmer3R cannot be set with this class.\n'));
                 end
             else
                 fprintf(strcat('Warning: setgyrorange - Cannot set gyro range for COM ',thisShimmer.ComPort,' as Shimmer is not connected.\n'));
@@ -1849,6 +1869,7 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
             %
             
             
+            isSet = false;                                                 % Returned as false when the command is not supported for this Shimmer
             if (strcmp(thisShimmer.State,'Connected'))                     % Shimmer must be in a Connected state
                 if (thisShimmer.ShimmerVersion == 3)
                     
@@ -1867,7 +1888,7 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
                         isSet = false;
                     end
                 else
-                    fprintf(strcat('Warning: setgyrorate - Command only supported on Shimmer3.'));
+                    fprintf(strcat('Warning: setgyrorate - Command only supported on Shimmer3.\n'));
                 end
             else
                 fprintf(strcat('Warning: setgyrorate - Cannot set gyro rate for COM ',thisShimmer.ComPort,' as Shimmer is not connected.\n'));
@@ -4987,6 +5008,7 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
             elseif (strcmp(thisShimmer.State,'Connected'))                           % Shimmer must be in a Connected state to start streaming
                 
                 resetstreaming(thisShimmer);                                         % Also clears the read data buffer 
+                thisShimmer.GsrFixedRangeNoticeGiven = 0;                            % Allow the fixed GSR range notice once for this stream
                 writetocomport(thisShimmer, thisShimmer.START_STREAMING_COMMAND);    % Send command to start the Shimmer streaming data
                 isStarted = waitforack(thisShimmer, thisShimmer.DEFAULT_TIMEOUT);    % Wait for Acknowledgment from Shimmer
                 
@@ -5830,7 +5852,7 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
                     isWritten = false;
                     fprintf(strcat('Warning: writegsrrange - Attempt to set gsr range failed due to a request to set the range to an \n'));
                     fprintf(strcat('invalid setting for Shimmer COM',thisShimmer.ComPort,'.\n'));
-                    fprintf(strcat('Valid range settings are 0 (10kohm to 56kohm), 1 (56kohm to 220kohm), 2 (220kohm to 680kohm), 3 (680kohm to 4.7Mohm) and 4 (Auto Range).\n'));
+                    fprintf(strcat('Valid range settings are 0 (8kohm to 63kohm), 1 (63kohm to 220kohm), 2 (220kohm to 680kohm), 3 (680kohm to 4.7Mohm) and 4 (Auto Range). On a fixed range a reading outside the range is limited to the range limits.\n'));
                 end
                 
             else
@@ -12129,6 +12151,12 @@ classdef ShimmerHandleClass < handle   % Inherit from super class 'handle'
             if (rangeSetting == 4)
                 kohms = max(minMax(1,1),kohms);
             else
+                % A fixed range limits the reading to that range, as the Shimmer Java API and Consensys do. Tell the user once per stream.
+                outsideRange = kohms < minMax(rangeSetting+1,1) | kohms > minMax(rangeSetting+1,2);
+                if (any(outsideRange) && ~thisShimmer.GsrFixedRangeNoticeGiven && (strcmp(dataMode,'a') || strcmp(dataMode,'c')))
+                    thisShimmer.GsrFixedRangeNoticeGiven = 1;
+                    fprintf(strcat('Notice: GSR range is fixed at %d (%d to %d kohms) for Shimmer COM',thisShimmer.ComPort,'. GSR readings outside this range are limited to %d or %d kohms. Use setgsrrange(4) for auto range.\n'),rangeSetting,minMax(rangeSetting+1,1),minMax(rangeSetting+1,2),minMax(rangeSetting+1,1),minMax(rangeSetting+1,2));
+                end
                 kohms = min(max(kohms,minMax(rangeSetting+1,1)),minMax(rangeSetting+1,2));
             end
             if strcmp(dataMode,'a')

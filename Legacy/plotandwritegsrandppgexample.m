@@ -11,8 +11,13 @@ function void = plotandwritegsrandppgexample(comPort, captureDuration, fileName)
 %  The same script runs on a Shimmer3 and on a Shimmer3R: the columns are
 %  found by signal name, with no check of the Shimmer version. It has been
 %  run on both. The Shimmer needs the GSR+ expansion board.
-%  The GSR range is not set here, so the range stored on the Shimmer is
-%  used.
+%  The GSR range is set to auto range (4) here. The Shimmer stores its GSR
+%  range. On a Shimmer3R a fixed range (for example one left by a Consensys
+%  configuration) limits the reading to that range: the lowest range (8 to
+%  63 kohm) shows exactly 63 for any skin resistance above it. A Shimmer3
+%  does not limit the reading, so a fixed range that does not match the skin
+%  resistance gives a value outside that range, which is not reliable. The
+%  range the Shimmer had stored is printed when the example starts.
 %
 %  NOTE: The PPG takes a few seconds to settle after streaming starts, on a
 %  Shimmer3 and on a Shimmer3R. On the bench it read near 0 mV for about 2
@@ -56,6 +61,10 @@ if (shimmer.connect)                                                       % TRU
     % Define settings for shimmer
     shimmer.setsamplingrate(102.4);                                        % Set the shimmer sampling rate to 102.4Hz
     shimmer.setinternalboard('GSR');                                       % Set the shimmer internal daughter board to 'GSR'
+    fprintf('GSR range stored on the Shimmer: %s (4 = auto range)\n', num2str(shimmer.GsrRange));   % Show the stored GSR range before it is changed
+    if (~shimmer.setgsrrange(4))                                           % Set the GSR range to auto range, so a fixed range stored on the Shimmer does not limit the reading
+        disp('Warning: the GSR range could not be set to auto range. A fixed range stored on the Shimmer limits the GSR reading.');
+    end
     shimmer.disableallsensors;                                             % disable all sensors
     shimmer.setenabledsensors(SensorMacros.GSR,1,SensorMacros.INTA13,1);   % Enable the GSR sensor and internal ADC A13 (the PPG signal)
     shimmer.setinternalexppower(1);                                        % Enable the internal expansion power, which the PPG needs

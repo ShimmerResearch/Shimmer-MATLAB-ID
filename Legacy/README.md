@@ -9,6 +9,12 @@ Shimmer Matlab Instrument Driver User Manual. In order to communicate changes mo
 
 **Shimmer3R with this (legacy) class:** `ShimmerHandleClass` also runs on a Shimmer3R over Bluetooth Classic, with the Realterm driver. It supports the low noise and wide range accelerometers, the gyroscope, the magnetometer, GSR, the internal ADC channels (`INT A1`, `INT A12` and `INT A13`, for example the PPG), and the pressure and temperature sensors. See `plotandwritegsrandppgexample.m` for GSR and PPG. `EXT A6` and `EXT A15` cannot be enabled on a Shimmer3R. The v3.0.0 tree above remains the Shimmer3R version, built on the Java API without Realterm.
 
+**GSR range:** the Shimmer stores its GSR range, and this class uses the stored range unless `setgsrrange` is called. On a Shimmer3R a fixed range (for example one left on the Shimmer by a Consensys configuration) limits the reading to that range, as the Shimmer Java API and Consensys do: range 0 (8 to 63 kohm) shows exactly 63 for any higher skin resistance, and a notice is printed once per stream when this happens. A Shimmer3 does not limit the reading, so a fixed range that does not match the skin resistance gives a value outside that range, which is not reliable. Use `shimmer.setgsrrange(4)` for auto range, as `plotandwritegsrandppgexample.m` does.
+
+**PPG:** the PPG is on `INT A13` in this class. In a Consensys CSV the same PPG signal is labelled `Int_Exp_A13` on a Shimmer3 and `Int_Exp_A1` on a Shimmer3R. The PPG takes a few seconds to settle after streaming starts, so disregard the first 6 seconds.
+
+**Shimmer3R ranges:** the gyroscope, magnetometer and accelerometer ranges cannot be set with this class on a Shimmer3R. `setgyrorange`, `setmagrange` and `setaccelrange` print a warning and return false. `plotandwriteexample.m`, `twoshimmerexample.m` and `orientation3Dexample.m` call `setaccelrange(0)`, so they print this warning on a Shimmer3R (as they did before, with a different message); the stored range is used.
+
 # [Rev3.0.0 (Alpha)](https://github.com/ShimmerResearch/Shimmer-MATLAB-ID/tree/v3.0.0)
 Release date 4/11/2025, will merge into master by early February, feedback is welcomed
 
