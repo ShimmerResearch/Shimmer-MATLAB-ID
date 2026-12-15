@@ -29,7 +29,9 @@ exe_path = 'VerisenseConfigureAndSyncConsoleApp\VerisenseConfigureAndSyncConsole
 
 system([exe_path ' ' uuid ' DATA_SYNC ' binFilePath ' ' trialName ' ' participantID])
 
-system(['java -jar FileParser\VerisenseFileParserPC.jar ' binFilePath '\' trialName '\' participantID])
+% The parser needs Java 11 or later, so run it on the bundled runtime rather than whichever java is on the PATH
+java_path = 'FileParser\jre-11.0.25\bin\java';
+system([java_path ' -jar FileParser\VerisenseFileParserPC.jar ' binFilePath '\' trialName '\' participantID])
 
 participantIDPath = [strrep(binFilePath,'\\','\') '\' trialName '\' participantID];
 participantIDDirectory = dir([participantIDPath '\*']);
